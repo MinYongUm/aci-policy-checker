@@ -1,5 +1,62 @@
-# config.yaml
-apic:
-  host: "https://10.51.1.1"
-  username: "admin"
-  password: "Lsglobal!23"
+# ============================================
+# ACI 표준 정책 검증 규칙
+# 목적: 보안 및 네이밍 컨벤션 준수 여부 검증
+# ============================================
+
+# 네이밍 규칙
+naming_rules:
+  tenant:
+    # Tenant 이름은 대문자로 시작
+    pattern: "^[A-Z][A-Za-z0-9_-]+$"
+    description: "Tenant 이름은 대문자로 시작해야 함"
+  
+  epg:
+    # EPG 이름 규칙: 실제 환경에 맞게 수정
+    pattern: "^(EPG_|WEB_|APP_|DB_|MGT_|SVC_)[A-Za-z0-9_-]+$"
+    description: "EPG는 EPG_, WEB_, APP_, DB_, MGT_, SVC_ 접두사 필요"
+  
+  contract:
+    # Contract 이름에 PermitAll 금지
+    forbidden: ["permitall", "permit_all", "allow_all", "allowall"]
+    description: "Contract에 PermitAll 등 광범위한 이름 금지"
+
+# 보안 규칙
+security_rules:
+  # 위험한 키워드 목록
+  risky_keywords:
+    - "permitall"
+    - "permit_all"
+    - "allow_all"
+    - "allowall"
+  
+  # 필수 Contract 적용 여부
+  required_contracts:
+    enabled: true
+    description: "모든 EPG는 최소 1개 이상의 Contract 필요"
+  
+  # 빈 Contract 금지
+  empty_contract:
+    enabled: true
+    description: "Subject 없는 빈 Contract 금지"
+
+# 구조 규칙
+structure_rules:
+  # BD-EPG 연결 필수
+  bd_epg_binding:
+    enabled: true
+    description: "모든 EPG는 BD에 연결되어야 함"
+  
+  # VRF-BD 연결 필수
+  vrf_bd_binding:
+    enabled: true
+    description: "모든 BD는 VRF에 연결되어야 함"
+
+# 예외 목록 (검증 제외 대상)
+exceptions:
+  tenants:
+    - "common"
+    - "infra"
+    - "mgmt"
+  
+  contracts:
+    - "default"
